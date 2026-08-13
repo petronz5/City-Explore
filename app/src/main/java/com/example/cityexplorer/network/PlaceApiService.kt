@@ -28,8 +28,9 @@ data class WikiThumbnail(
  * asincronamente all'interno delle Coroutines.
  */
 interface PlaceApiService {
-    @GET("api.php?action=query&prop=pageimages|coordinates|extracts&piprop=thumbnail&pithumbsize=500&pilimit=50&exintro=true&explaintext=true&exchars=150&generator=geosearch&ggsradius=5000&ggslimit=50&format=json")
+    @GET("api.php?action=query&prop=pageimages|coordinates|extracts&piprop=thumbnail&pithumbsize=500&pilimit=50&exintro=true&explaintext=true&exchars=150&generator=geosearch&ggslimit=50&format=json")
     suspend fun getNearbyPlaces(
-        @Query("ggscoord") coordinate: String
+        @Query("ggscoord") coordinate: String,
+        @Query("ggsradius") radius: Int
     ): WikiResponse
 }

@@ -139,6 +139,7 @@ fun DashboardScreen(viewModel: PlaceViewModel, navController: NavHostController)
     val filteredResults by viewModel.filteredResults.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val isOffline by viewModel.isOffline.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
@@ -189,6 +190,22 @@ fun DashboardScreen(viewModel: PlaceViewModel, navController: NavHostController)
             singleLine = true,
             shape = RoundedCornerShape(12.dp)
         )
+
+        val searchRadius by viewModel.searchRadius.collectAsStateWithLifecycle()
+
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+            Text(
+                text = "Raggio di ricerca: ${(searchRadius / 1000).toInt()} km",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Slider(
+                value = searchRadius,
+                onValueChange = { viewModel.updateSearchRadius(it) },
+                valueRange = 1000f..10000f,
+                steps = 8
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 

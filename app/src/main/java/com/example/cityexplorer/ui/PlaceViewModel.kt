@@ -38,7 +38,17 @@ class PlaceViewModel(private val repository: PlaceRepository) : ViewModel() {
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
+    private val _isOffline = MutableStateFlow(false)
+    val isOffline: StateFlow<Boolean> = _isOffline.asStateFlow()
+
     private val _searchQuery = MutableStateFlow("")
+
+    private val _searchRadius = MutableStateFlow(5000f)
+    val searchRadius: StateFlow<Float> = _searchRadius.asStateFlow()
+
+    fun updateSearchRadius(newRadius: Float) {
+        _searchRadius.value = newRadius
+    }
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
     val filteredResults: StateFlow<List<Place>> = kotlinx.coroutines.flow.combine(
@@ -104,14 +114,17 @@ class PlaceViewModel(private val repository: PlaceRepository) : ViewModel() {
         viewModelScope.launch {
             _isLoading.value = true
             try {
+                _isOffline.value = false
                 val coordString = "$lat|$lon"
-                val response = RetrofitClient.apiService.getNearbyPlaces(coordinate = coordString)
+                val response = RetrofitClient.apiService.getNearbyPlaces(
+                    coordinate = coordString,
+                    radius = _searchRadius.value.toInt()
+                )
 
                 val pagesMap = response.query?.pages ?: emptyMap()
 
                 val placesList = pagesMap.values.mapNotNull { wikiPage ->
-                    // IL FILTRO SUPREMO: Se la pagina di Wikipedia NON ha una foto (thumbnail nullo)
-                    // o non ha coordinate, la scartiamo completamente!
+
                     if (wikiPage.thumbnail?.source == null || wikiPage.coordinates.isNullOrEmpty()) {
                         return@mapNotNull null
                     }
@@ -132,6 +145,7 @@ class PlaceViewModel(private val repository: PlaceRepository) : ViewModel() {
 
             } catch (e: Exception) {
                 e.printStackTrace()
+                _isOffline.value = true;
                 _searchResults.value = emptyList()
             } finally {
                 _isLoading.value = false
